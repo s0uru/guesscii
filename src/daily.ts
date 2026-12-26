@@ -1,7 +1,7 @@
 import { PICTURES } from './pictures'
 import type { Picture } from './pictures'
 
-export const ROUNDS = 5
+export const ROUNDS = 7
 
 const DAY = 864e5
 /** The day of game number 1. */

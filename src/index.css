@@ -530,7 +530,7 @@ h2 small {
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 8px;
   margin: 8px 0;
 }
@@ -702,6 +702,7 @@ a {
   }
 
   .cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 5px;
   }
 
@@ -1216,7 +1217,7 @@ a {
   border: calc(2 * var(--u)) solid var(--dim);
   border-radius: 0;
   background: rgb(0 0 0 / 35%);
-  font-size: calc(22 * var(--u));
+  font-size: calc(20 * var(--u));
   font-weight: 400;
 }
 
@@ -1235,7 +1236,7 @@ a {
 
 .retro .cards .odds {
   color: var(--bright);
-  font-size: calc(18 * var(--u));
+  font-size: calc(17 * var(--u));
 }
 
 .retro .results > .go {

@@ -2,5 +2,5 @@
   "name": "guesscii-results",
   "main": "index.ts",
   "compatibility_date": "2026-12-01",
-  "d1_databases": [{ "binding": "DB", "database_name": "guesscii", "database_id": "local" }]
+  "d1_databases": [{ "binding": "DB", "database_name": "guesscii", "database_id": "3b9c6691-6754-46bc-842b-ecec2b5f9bbf" }]
 }

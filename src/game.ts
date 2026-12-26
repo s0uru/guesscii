@@ -2,16 +2,16 @@ import { ROUNDS } from './daily'
 import { PICTURES } from './pictures'
 import type { Picture } from './pictures'
 
-export const HINT_COST = 200
+export const HINT_COST = 20
 
 /** Characters per line and points for each guess in a round. */
 export const GUESSES = [
-  { columns: 10, points: 1000 },
-  { columns: 14, points: 850 },
-  { columns: 20, points: 700 },
-  { columns: 28, points: 550 },
-  { columns: 42, points: 400 },
-  { columns: 70, points: 250 },
+  { columns: 10, points: 100 },
+  { columns: 14, points: 85 },
+  { columns: 20, points: 70 },
+  { columns: 28, points: 55 },
+  { columns: 42, points: 40 },
+  { columns: 70, points: 25 },
 ]
 export const REVEAL_COLUMNS = 120
 export const MAX_SCORE = GUESSES[0].points * ROUNDS

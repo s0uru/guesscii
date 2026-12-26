@@ -5,8 +5,8 @@ export type Round = { wrong: string[]; hint: boolean; points?: number }
 
 export type Stats = { played: number; best: number; streak: number; lastDay: number }
 
-const GAME = 'guesscii:daily'
-const STATS = 'guesscii:stats'
+const GAME = 'guesscii:today'
+const STATS = 'guesscii:record'
 const PLAYER = 'guesscii:player'
 
 export const isDone = (rounds: Round[]) =>

@@ -18,7 +18,7 @@ A picture starts as a few huge characters. Every wrong guess zooms out and shows
 | Guess 1 | Guess 2 | Guess 4 | Guess 6 |
 | :---: | :---: | :---: | :---: |
 | ![10 characters per line](docs/guess-1.jpg) | ![14 characters per line](docs/guess-2.jpg) | ![28 characters per line](docs/guess-4.jpg) | ![70 characters per line](docs/guess-6.jpg) |
-| **1000 pts** | **850 pts** | **550 pts** | **250 pts** |
+| **100 pts** | **85 pts** | **55 pts** | **25 pts** |
 
 <details>
 <summary>What is it?</summary>
@@ -28,12 +28,12 @@ A unicorn!
 
 </details>
 
-- There are 5 new pictures every day, the same for everyone, with 6 guesses for each
+- There are 7 new pictures every day, the same for everyone, with 6 guesses for each
 - Your result can be shared as colored squares, without giving away the answers
 - Playing every day builds a streak
-- A hint shows the first letter and the length of the word, for 200 points
+- A hint shows the first letter and the length of the word, for 20 points
 - Synonyms count, and small typos are forgiven
-- With over 300 pictures, none comes back for about two months
+- With over 300 pictures, none comes back for over six weeks
 
 ## Four looks
 
