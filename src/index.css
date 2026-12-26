@@ -1,0 +1,1150 @@
+:root {
+  --ground: #050505;
+  --glass: rgb(255 255 255 / 8%);
+  --glass-strong: rgb(255 255 255 / 20%);
+  --line: rgb(255 255 255 / 16%);
+  --text: #f5f5f4;
+  --quiet: #c4c0bd;
+  --coral: #ff7a5c;
+
+  color-scheme: dark;
+  color: var(--text);
+  background: var(--ground);
+  font: 16px/1.5 'Onest Variable', 'Segoe UI', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body,
+h1,
+h2,
+p,
+ol {
+  margin: 0;
+}
+
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+/* On phones the header, the modes and the game are one column */
+.app {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 12px;
+  max-width: 600px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 18px 16px 20px;
+}
+
+/* Its children join the column */
+.screen {
+  display: contents;
+}
+
+header {
+  order: -1;
+}
+
+/* Soft lights in the corners give the glass some color to blur */
+.background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(45vmax 40vmax at 8% 30%, rgb(255 98 66 / 6%), transparent),
+    radial-gradient(48vmax 42vmax at 96% 66%, rgb(24 176 166 / 6%), transparent),
+    radial-gradient(40vmax 34vmax at 40% 108%, rgb(214 66 156 / 6%), transparent), var(--ground);
+}
+
+.background canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Characters that fly out of the picture after a right answer */
+.burst {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The bubble that bursts where the player clicks */
+.click-pop {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--ink), white 35%);
+  font: 700 13px/18px Consolas, Menlo, monospace;
+  text-align: center;
+  pointer-events: none;
+}
+
+.click-pop i {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px;
+  font-style: normal;
+}
+
+.click-pop i:empty {
+  border: 2px solid;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #fff, transparent 28%), color-mix(in srgb, var(--ink), transparent 60%);
+  box-shadow: 0 0 12px var(--ink);
+}
+
+/* The answer in huge letters, above everything */
+.pop {
+  position: fixed;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  gap: 0.1em;
+  translate: -50% -50%;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 0 4px 30px rgb(0 0 0 / 90%), 0 0 6px rgb(0 0 0 / 70%);
+  animation: pop-up 2.2s both;
+}
+
+.pop em {
+  padding: 0.12em 0.4em 0.16em;
+  border-radius: 1em;
+  color: #0a0a0a;
+  background: #fff;
+  font-size: clamp(40px, 0.6em, 64px);
+  font-style: normal;
+  letter-spacing: -0.03em;
+  text-shadow: none;
+}
+
+/* Below the word made of characters */
+.pop em:only-child {
+  margin-top: min(44dvh, 330px);
+}
+
+.pop.lost {
+  color: var(--coral);
+  animation-duration: 2.8s;
+}
+
+header,
+.facts {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+header {
+  text-shadow:
+    0 0 6px #050505,
+    0 0 14px #050505,
+    0 0 24px #050505;
+}
+
+h1 {
+  font-size: 26px;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+
+h2 {
+  font-size: clamp(44px, 11vw, 68px);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  text-align: center;
+}
+
+header p,
+.facts {
+  color: var(--quiet);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+.worth {
+  color: var(--text);
+}
+
+header p {
+  margin: -3px 0;
+  padding: 3px 14px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: var(--text);
+  background: rgb(12 12 14 / 62%);
+  backdrop-filter: blur(14px);
+}
+
+/* One pane of glass holds the whole game */
+main {
+  display: grid;
+  align-content: center;
+  align-self: center;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 36px;
+  background: linear-gradient(150deg, rgb(255 255 255 / 13%), rgb(255 255 255 / 4%) 45%), rgb(8 8 10 / 52%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 28%),
+    0 30px 80px rgb(0 0 0 / 55%);
+  backdrop-filter: blur(22px) saturate(1.5);
+  animation: enter 600ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.picture {
+  position: relative;
+  justify-self: center;
+  width: min(100%, max(230px, 100dvh - 470px));
+}
+
+.picture::before {
+  content: '';
+  position: absolute;
+  inset: -6%;
+  background: radial-gradient(closest-side, var(--glow, transparent), transparent);
+  opacity: 0.22;
+}
+
+.picture canvas {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.intro {
+  position: relative;
+  max-width: 30em;
+  margin: 0 auto;
+  color: #e7e4e2;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* One bar per guess: a used one shows the wrong word */
+.guesses {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.guesses li {
+  transition: border-color 400ms;
+  padding-top: 8px;
+  border-top: 4px solid var(--glass-strong);
+  color: var(--quiet);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.guesses span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.guesses .wrong {
+  border-color: rgb(255 255 255 / 48%);
+}
+
+.guesses .wrong span {
+  animation: drop 500ms cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.guesses .now {
+  border-color: var(--coral);
+  color: var(--text);
+  font-weight: 650;
+}
+
+.status {
+  position: relative;
+  min-height: 1.5em;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.status span {
+  display: inline-block;
+  animation: rise 400ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.hint {
+  font-family: ui-monospace, Consolas, Menlo, monospace;
+}
+
+form {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 34px;
+  background: rgb(0 0 0 / 28%);
+  transition: border-color 160ms;
+}
+
+form:focus-within {
+  border-color: rgb(255 255 255 / 45%);
+}
+
+input {
+  flex: 1;
+  height: 52px;
+  padding: 0 8px 0 20px;
+  border: 0;
+  outline: 0;
+  color: var(--text);
+  background: none;
+  font: 550 18px 'Onest Variable', 'Segoe UI', sans-serif;
+}
+
+input::placeholder {
+  color: var(--quiet);
+}
+
+button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 26px;
+  color: var(--text);
+  background: var(--glass);
+  font: 600 16px 'Onest Variable', 'Segoe UI', sans-serif;
+  cursor: pointer;
+  transition:
+    background 160ms,
+    scale 120ms;
+}
+
+button:hover:enabled {
+  background: var(--glass-strong);
+}
+
+button:active:enabled {
+  scale: 0.97;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.go {
+  min-height: 52px;
+  padding: 8px 28px;
+  color: #0a0a0a;
+  background: #fff;
+}
+
+.go:hover:enabled {
+  background: #ffd9cf;
+}
+
+main > .go {
+  justify-self: center;
+  min-width: min(100%, 260px);
+  min-height: 56px;
+  border-radius: 28px;
+  font-size: 18px;
+}
+
+.tabs,
+.help {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.tabs {
+  justify-self: center;
+  max-width: 100%;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: rgb(0 0 0 / 28%);
+}
+
+.modes {
+  background: rgb(20 20 22 / 55%);
+  backdrop-filter: blur(18px) saturate(1.5);
+}
+
+.modes span {
+  display: inline-block;
+  height: 14px;
+  overflow: hidden;
+  vertical-align: -1px;
+  margin-right: 7px;
+  font: 700 14px/14px Consolas, Menlo, monospace;
+}
+
+.tabs button {
+  background: none;
+}
+
+.tabs button:hover:enabled {
+  background: var(--glass);
+}
+
+.tabs [aria-pressed='true'],
+.tabs [aria-pressed='true']:hover:enabled {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%);
+  background: var(--glass-strong);
+}
+
+.help button {
+  color: #e7e4e2;
+  background: none;
+}
+
+.help button:hover:enabled {
+  background: var(--glass);
+}
+
+:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 3px;
+}
+
+form input:focus-visible {
+  outline: 0;
+}
+
+.results-text {
+  text-align: center;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.cards li {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 16px 4px 12px;
+  border-radius: 20px;
+  background: var(--glass);
+  font-size: 14px;
+  font-weight: 600;
+  animation: flip 700ms cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+}
+
+.cards img {
+  width: 52px;
+  height: 52px;
+  margin-bottom: 6px;
+}
+
+.cards span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cards span:last-child {
+  color: var(--coral);
+  font-variant-numeric: tabular-nums;
+}
+
+.cards .missed span:last-child {
+  color: var(--quiet);
+}
+
+footer {
+  justify-self: center;
+  padding: 2px 10px;
+  border-radius: 12px;
+  color: var(--quiet);
+  font-size: 13px;
+  text-align: center;
+}
+
+a {
+  color: inherit;
+}
+
+/* The entrance stays in the list, so it does not play again */
+.won {
+  animation:
+    enter 600ms cubic-bezier(0.2, 0.9, 0.2, 1),
+    shine 1.4s ease-out;
+}
+
+.won .picture {
+  animation: pop 700ms cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.won .status {
+  color: #fff;
+  font-size: 24px;
+  line-height: 27px;
+}
+
+.won .status span {
+  animation: pop 700ms 160ms cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
+}
+
+.won .score {
+  color: var(--coral);
+  animation: pop 700ms cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+@keyframes shine {
+  12% {
+    border-color: #fff;
+    box-shadow:
+      inset 0 0 60px rgb(255 255 255 / 28%),
+      0 0 120px rgb(255 122 92 / 55%);
+  }
+}
+
+@keyframes pop {
+  0% {
+    scale: 0.7;
+  }
+}
+
+@keyframes pop-up {
+  0% {
+    opacity: 0;
+    scale: 0.2;
+    rotate: -8deg;
+  }
+  12% {
+    opacity: 1;
+    scale: 1.25;
+    rotate: 3deg;
+  }
+  20% {
+    scale: 0.94;
+    rotate: -1deg;
+  }
+  27%,
+  82% {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.5;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    scale: 0.95;
+    translate: 0 36px;
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    translate: 0 -26px;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+@keyframes flip {
+  from {
+    opacity: 0;
+    transform: perspective(500px) rotateY(90deg) translateY(24px);
+  }
+}
+
+@media (max-width: 560px) {
+  main {
+    align-self: start;
+    gap: 13px;
+    padding: 14px;
+    border-radius: 30px;
+  }
+
+  .modes span {
+    display: none;
+  }
+
+  .tabs button {
+    padding: 8px 13px;
+  }
+
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* The old computer: the whole game is on the screen of the monitor that Room.tsx paints.
+   --u is one unit of the room, and the ink takes the color of the chosen characters. */
+@property --ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: white;
+}
+
+/* While a wave passes, every element has an ink of its own, see useScreenWave.ts */
+.retro,
+.retro .screen,
+.retro .screen * {
+  --bright: color-mix(in srgb, var(--ink), white 62%);
+  --dim: color-mix(in srgb, var(--ink), #59606b 45%);
+}
+
+.retro .screen * {
+  transition: --ink 450ms;
+}
+
+.retro {
+  --u: min(100dvh / 900, 100vw / 1080);
+
+  display: block;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--bright);
+  font: calc(23 * var(--u)) / 1.1 VT323, Consolas, monospace;
+}
+
+.room {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+
+.room canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.retro .screen {
+  position: fixed;
+  left: calc(50% - 380 * var(--u));
+  bottom: calc(188 * var(--u));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: calc(760 * var(--u));
+  height: calc(614 * var(--u));
+  padding: calc(20 * var(--u)) calc(34 * var(--u)) calc(22 * var(--u));
+  overflow: hidden;
+  border-radius: 5.5% / 7%;
+  background: color-mix(in srgb, var(--ink), #050608 92%);
+}
+
+/* The wave on the glass: its bright front, and the new color of the glass behind it */
+.retro .screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: var(--wave-display, none);
+  background:
+    radial-gradient(
+      circle at var(--wave-x) var(--wave-y),
+      transparent calc(var(--wave-radius) - 230px),
+      color-mix(in srgb, var(--wave-ink) calc(var(--wave-power) * 45%), transparent) var(--wave-radius),
+      transparent calc(var(--wave-radius) + 34px)
+    ),
+    radial-gradient(
+      circle at var(--wave-x) var(--wave-y),
+      color-mix(in srgb, var(--wave-ink), #050608 92%) calc(var(--wave-radius) - 110px),
+      transparent var(--wave-radius)
+    );
+}
+
+/* The glass: scan lines, a reflection and dark corners */
+.retro .screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background:
+    radial-gradient(120% 90% at 22% 0, rgb(255 255 255 / 7%), transparent 45%),
+    repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / 20%) 2px 4px),
+    radial-gradient(78% 78%, transparent 50%, rgb(0 0 0 / 62%));
+  box-shadow: inset 0 0 calc(50 * var(--u)) rgb(0 0 0 / 70%);
+  pointer-events: none;
+}
+
+.retro header {
+  padding-bottom: calc(8 * var(--u));
+  border-bottom: calc(2 * var(--u)) dashed var(--dim);
+  text-shadow: none;
+}
+
+.retro h1 {
+  color: var(--ink);
+  font-size: calc(36 * var(--u));
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 0 0 calc(12 * var(--u)) var(--ink);
+}
+
+.retro header p {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--bright);
+  background: none;
+  font-weight: 400;
+  text-transform: uppercase;
+  backdrop-filter: none;
+}
+
+/* The neon sign on the wall already says the name, unless the window is too narrow for it */
+@media (min-aspect-ratio: 159/100), (max-aspect-ratio: 95/100) {
+  .retro header {
+    justify-content: flex-end;
+  }
+
+  .retro h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* The picture on the left, and all the controls beside it */
+.retro main {
+  position: relative;
+  grid-template-columns: calc(396 * var(--u)) minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto auto auto;
+  align-content: stretch;
+  align-self: stretch;
+  gap: calc(10 * var(--u)) calc(26 * var(--u));
+  min-height: 0;
+  padding: calc(12 * var(--u)) 0 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  animation: power-on 500ms;
+}
+
+.retro .picture {
+  grid-row: 1 / 4;
+  align-self: start;
+  width: 100%;
+}
+
+.retro .facts {
+  display: grid;
+  grid-column: 2;
+  grid-row: 1;
+  gap: calc(2 * var(--u));
+  color: var(--bright);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+/* What a right answer gives now, in the middle of the top line of the screen */
+.retro .worth {
+  position: absolute;
+  top: calc(-34 * var(--u));
+  left: 50%;
+  color: var(--ink);
+  font-size: calc(26 * var(--u));
+  line-height: 1;
+  text-shadow: 0 0 calc(10 * var(--u)) var(--ink);
+  white-space: nowrap;
+  translate: -50%;
+}
+
+.retro .score {
+  font-size: calc(46 * var(--u));
+  line-height: 0.95;
+}
+
+/* The guesses are a list, from the few characters to the many */
+.retro .guesses {
+  grid-column: 2;
+  grid-template-columns: 1fr;
+  gap: calc(3 * var(--u));
+}
+
+.retro .guesses li {
+  padding: calc(3 * var(--u)) calc(10 * var(--u));
+  border: calc(2 * var(--u)) solid transparent;
+  color: var(--dim);
+  font-size: calc(23 * var(--u));
+  text-align: left;
+}
+
+.retro .guesses li span::before {
+  content: '· ';
+}
+
+.retro .guesses .wrong {
+  border-color: transparent;
+  color: #ff7a6b;
+}
+
+.retro .guesses .wrong span::before {
+  content: '× ';
+}
+
+.retro .guesses .now {
+  border-color: var(--ink);
+  color: var(--bright);
+  font-weight: 400;
+}
+
+.retro .guesses .now span::before {
+  content: '> ';
+}
+
+.retro .guesses .now span::after {
+  content: ' characters';
+}
+
+.retro .help {
+  grid-column: 2;
+  grid-row: 3;
+  display: grid;
+  justify-content: stretch;
+  gap: calc(6 * var(--u));
+}
+
+.retro .status {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  min-height: 1.1em;
+  color: var(--ink);
+  font-size: calc(28 * var(--u));
+  font-weight: 400;
+  text-shadow: 0 0 calc(10 * var(--u)) var(--ink);
+}
+
+.retro .hint {
+  font-family: inherit;
+  white-space: pre;
+}
+
+.retro form {
+  grid-column: 1 / -1;
+  grid-row: 5;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  padding: calc(5 * var(--u)) calc(5 * var(--u)) calc(5 * var(--u)) calc(14 * var(--u));
+  border: calc(2 * var(--u)) solid var(--dim);
+  border-radius: 0;
+  background: rgb(0 0 0 / 35%);
+}
+
+.retro form:focus-within {
+  border-color: var(--ink);
+}
+
+.retro form::before {
+  content: '>';
+  color: var(--ink);
+  font-size: calc(32 * var(--u));
+}
+
+.retro input {
+  height: calc(42 * var(--u));
+  padding: 0;
+  color: #fff;
+  font: calc(32 * var(--u)) VT323, Consolas, monospace;
+  caret-color: var(--ink);
+  caret-shape: block;
+}
+
+.retro input::placeholder {
+  color: var(--dim);
+}
+
+/* Buttons are framed text, and the chosen or hovered one is filled */
+.retro button {
+  min-height: calc(38 * var(--u));
+  padding: calc(4 * var(--u)) calc(14 * var(--u));
+  border: calc(2 * var(--u)) solid var(--dim);
+  border-radius: 0;
+  color: var(--bright);
+  background: rgb(0 0 0 / 35%);
+  font: calc(23 * var(--u)) / 1 VT323, Consolas, monospace;
+  text-transform: uppercase;
+}
+
+.retro button:hover:enabled {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--ink), transparent 72%);
+}
+
+.retro button:active:enabled {
+  scale: 1;
+  translate: 0 calc(2 * var(--u));
+}
+
+.retro .go,
+.retro .go:hover:enabled {
+  border-color: var(--ink);
+  color: #08090c;
+  background: var(--ink);
+}
+
+.retro .go:hover:enabled {
+  background: var(--bright);
+}
+
+.retro main > .go {
+  min-width: 0;
+  min-height: calc(58 * var(--u));
+  border-radius: 0;
+  font-size: calc(32 * var(--u));
+}
+
+.retro .start .intro {
+  align-self: center;
+  max-width: none;
+  color: var(--bright);
+  font-size: calc(24 * var(--u));
+  text-align: left;
+  text-wrap: wrap;
+}
+
+/* Categories are switches: [x] is on */
+.retro .start .tabs {
+  display: grid;
+  gap: calc(5 * var(--u));
+  align-self: end;
+  justify-content: stretch;
+  justify-self: stretch;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.retro .start .tabs button {
+  border-color: transparent;
+  background: none;
+  text-align: left;
+}
+
+.retro .start .tabs button::before {
+  content: '[ ] ';
+  white-space: pre;
+}
+
+.retro .start .tabs [aria-pressed='true'],
+.retro .start .tabs [aria-pressed='true']:hover:enabled {
+  border-color: var(--ink);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink), transparent 84%);
+  box-shadow: none;
+}
+
+.retro .start .tabs [aria-pressed='true']::before {
+  content: '[x] ';
+}
+
+.retro .start > .go {
+  justify-self: stretch;
+}
+
+.retro .start footer {
+  position: relative;
+  top: calc(13 * var(--u));
+  grid-column: 1 / -1;
+  color: var(--dim);
+  font-size: calc(18 * var(--u));
+}
+
+.retro .start {
+  grid-template-rows: 1fr auto auto auto;
+}
+
+/* The character sets are real buttons on the case, under the screen, each with a lamp */
+.retro .modes {
+  position: fixed;
+  left: calc(50% - 96 * var(--u));
+  bottom: calc(133 * var(--u));
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(16 * var(--u));
+  width: calc(192 * var(--u));
+  max-width: none;
+  padding: calc(4 * var(--u));
+  border: 0;
+  background: none;
+  backdrop-filter: none;
+}
+
+/* Room.tsx draws the buttons with their lamps in characters. The names are only for screen readers and tooltips. */
+.retro .modes button,
+.retro .modes button:hover:enabled {
+  min-height: calc(33 * var(--u));
+  padding: 0;
+  border: 0;
+  border-radius: calc(6 * var(--u));
+  background: none;
+  box-shadow: none;
+  font-size: 0;
+}
+
+.retro .modes span {
+  display: none;
+}
+
+.retro .results {
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto 1fr auto;
+}
+
+.retro .results > * {
+  grid-column: 1 / -1;
+}
+
+.retro h2 {
+  color: var(--ink);
+  font-size: calc(64 * var(--u));
+  font-weight: 400;
+  letter-spacing: 0;
+  text-shadow: 0 0 calc(14 * var(--u)) var(--ink);
+}
+
+.retro .cards {
+  align-content: center;
+  margin: 0;
+  gap: calc(8 * var(--u));
+}
+
+.retro .cards li {
+  padding: calc(10 * var(--u)) calc(4 * var(--u));
+  border: calc(2 * var(--u)) solid var(--dim);
+  border-radius: 0;
+  background: rgb(0 0 0 / 35%);
+  font-size: calc(22 * var(--u));
+  font-weight: 400;
+}
+
+.retro .cards img {
+  width: calc(56 * var(--u));
+  height: calc(56 * var(--u));
+}
+
+.retro .cards span:last-child {
+  color: var(--ink);
+}
+
+.retro .cards .missed span:last-child {
+  color: #ff7a6b;
+}
+
+.retro .results > .go {
+  grid-column: 1;
+  grid-row: 4;
+  justify-self: stretch;
+}
+
+.retro .results > .help {
+  grid-column: 2;
+  grid-row: 4;
+}
+
+/* As high as after a right answer, so that nothing moves in the next round */
+.retro main .status {
+  min-height: calc(35 * var(--u));
+}
+
+.retro .won .status {
+  font-size: calc(32 * var(--u));
+  line-height: 1;
+}
+
+.retro .won .score {
+  color: var(--ink);
+}
+
+.retro .pop {
+  font-family: VT323, Consolas, monospace;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.retro .pop em {
+  border-radius: 0;
+  background: var(--ink);
+  letter-spacing: 0;
+}
+
+.retro :focus-visible {
+  outline-color: var(--bright);
+}
+
+.retro form input:focus-visible {
+  outline: 0;
+}
+
+/* The picture tube warms up */
+@keyframes power-on {
+  0% {
+    opacity: 0;
+    scale: 1 0.01;
+    filter: brightness(4);
+  }
+  45% {
+    opacity: 1;
+    scale: 1 0.02;
+    filter: brightness(4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* It would never go away without its animation */
+  .pop {
+    display: none;
+  }
+}
