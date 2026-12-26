@@ -37,8 +37,6 @@ export function Results({ day, pictures, rounds, stats, onNewDay }: ResultsProps
     }
   }, [day, rounds])
 
-  const guessed = world && world !== 'failed' ? world : null
-
   return (
     <main className="results">
       <h2>
@@ -73,11 +71,6 @@ export function Results({ day, pictures, rounds, stats, onNewDay }: ResultsProps
               <span className="won-points" title={points ? `Guess ${wrong.length + 1}` : undefined}>
                 {points ? `+${points}` : 'missed'}
               </span>
-              {hasWorld && (
-                <span className="odds">
-                  {guessed ? `${Math.round((guessed.guessed[index] / guessed.players) * 100)}% got it` : ' '}
-                </span>
-              )}
             </li>
           )
         })}

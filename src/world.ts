@@ -11,8 +11,6 @@ export type World = {
   average: number
   /** How many players finished in each tenth of the points, from the lowest. */
   spread: number[]
-  /** How many players guessed each picture. */
-  guessed: number[]
 }
 
 /** Adds the result of this player, once a day, and gives back the results of everyone. */

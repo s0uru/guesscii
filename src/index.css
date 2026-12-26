@@ -568,13 +568,6 @@ h2 small {
   color: var(--quiet);
 }
 
-.cards .odds {
-  color: var(--quiet);
-  font-size: 11px;
-  font-weight: 400;
-  white-space: pre;
-}
-
 footer {
   justify-self: center;
   padding: 2px 10px;
@@ -717,9 +710,6 @@ a {
     height: 38px;
   }
 
-  .cards .odds {
-    font-size: 10px;
-  }
 }
 
 /* The old computer: the whole game is on the screen of the monitor that Room.tsx paints.
@@ -1232,11 +1222,6 @@ a {
 
 .retro .cards .missed .won-points {
   color: #ff7a6b;
-}
-
-.retro .cards .odds {
-  color: var(--bright);
-  font-size: calc(17 * var(--u));
 }
 
 .retro .results > .go {
