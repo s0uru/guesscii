@@ -100,4 +100,4 @@ Add a line to `src/pictures.ts`, then run `npm run art` to copy the drawing into
 
 ## Credits
 
-Drawings come from [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT) and [game-icons.net](https://game-icons.net) (CC BY 3.0, recolored).
+Drawings come from [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT).

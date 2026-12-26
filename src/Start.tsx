@@ -54,8 +54,7 @@ export function Start({ ramp, category, onCategory, onStart }: StartProps) {
         Play {ROUNDS} rounds
       </button>
       <footer>
-        Drawings: <a href="https://github.com/microsoft/fluentui-emoji">Fluent Emoji</a> (MIT) and{' '}
-        <a href="https://game-icons.net">game-icons.net</a> (CC BY 3.0)
+        Drawings: <a href="https://github.com/microsoft/fluentui-emoji">Fluent Emoji</a> (MIT)
       </footer>
     </main>
   )

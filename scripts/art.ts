@@ -7,21 +7,17 @@ type IconSet = { width: number; height: number; icons: Record<string, { body: st
 const load = (name: string): IconSet =>
   JSON.parse(readFileSync(`node_modules/@iconify-json/${name}/icons.json`, 'utf8'))
 const fluent = load('fluent-emoji-flat')
-const game = load('game-icons')
 
 const art: Record<string, string> = {}
 const missing: string[] = []
 for (const { word, icon } of PICTURES) {
-  const [name, color] = icon.replace('game:', '').split('#')
-  const set = icon.startsWith('game:') ? game : fluent
-  const found = set.icons[name]
+  const found = fluent.icons[icon]
   if (!found) {
     missing.push(`${word} (${icon})`)
     continue
   }
-  const body = found.body.replaceAll('currentColor', `#${color}`)
   art[word] =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 ${set.width} ${set.height}">${body}</svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 ${fluent.width} ${fluent.height}">${found.body}</svg>`
 }
 
 if (missing.length) {

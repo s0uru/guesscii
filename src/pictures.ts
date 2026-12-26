@@ -10,7 +10,7 @@ export type Picture = {
 }
 
 // One picture per line: the word, synonyms, and the icon name if it differs from the word.
-// "game:" icons have one color, given after "#". Run "npm run art" after changing the list.
+// Pictures with only one color are too hard to guess. Run "npm run art" after changing the list.
 const LISTS: Record<Category, string> = {
   Animals: `
     cat kitten kitty
@@ -37,7 +37,6 @@ const LISTS: Record<Category, string> = {
     bee bumblebee wasp | honeybee
     ladybug ladybird | lady-beetle
     butterfly
-    spider
     owl
     bat
     duck
@@ -107,20 +106,7 @@ const LISTS: Record<Category, string> = {
     bison buffalo
     leopard cheetah jaguar
     poodle
-    dinosaur | sauropod
-    armadillo | game:armadillo#8a6a4f
-    dragonfly | game:dragonfly#1f8a8a
-    hummingbird | game:hummingbird#0e8f5a
-    stingray manta ray | game:manta-ray#3b5f8a
-    ostrich emu | game:ostrich#6b4a3a
-    porcupine | game:porcupine#6b5138
-    raven crow blackbird | game:raven#2b2b3a
-    seahorse | game:seahorse#e07b1a
-    toucan | game:toucan#d9480f
-    vulture | game:vulture#5a3d3d
-    walrus | game:walrus-head#7a5748
-    seagull gull | game:seagull#4f6f8f
-    pelican | game:eating-pelican#c26a1a`,
+    dinosaur | sauropod`,
   Food: `
     apple | red-apple
     banana
@@ -150,7 +136,6 @@ const LISTS: Record<Category, string> = {
     fries chips | french-fries
     taco
     bacon
-    egg
     cheese | cheese-wedge
     bread loaf
     croissant
@@ -205,25 +190,7 @@ const LISTS: Record<Category, string> = {
     pudding custard flan | custard
     baguette | baguette-bread
     fondue
-    soup stew | pot-of-food
-    acorn | game:acorn#8a5a22
-    almond | game:almond#a5672c
-    artichoke | game:artichoke#4f8a3a
-    asparagus | game:asparagus#3f8f2f
-    beet beetroot | game:beet#a3154f
-    cabbage | game:cabbage#4f9a3a
-    leek | game:leek#3f9150
-    raspberry | game:raspberry#d11a4f
-    pumpkin | game:pumpkin#e8720c
-    sausage | game:sausage#a83a22
-    ketchup | game:ketchup#cc1f1f
-    gingerbread | game:gingerbread-man#a8632a
-    toast | game:butter-toast#c07a2a
-    salmon | game:salmon#e8694a
-    nachos | game:nachos#d98a0c
-    wheat | game:wheat#c08a14
-    honeycomb | game:honeycomb#e09a0c
-    kebab shashlik | game:kebab-spit#9a4a22`,
+    soup stew | pot-of-food`,
   Things: `
     boat ship sailboat yacht | sailboat
     canoe kayak
@@ -284,11 +251,9 @@ const LISTS: Record<Category, string> = {
     briefcase
     suitcase luggage | luggage
     purse handbag bag | handbag
-    key
     hammer
     axe hatchet
     saw | carpentry-saw
-    wrench spanner
     screwdriver
     ladder
     magnet
@@ -345,18 +310,14 @@ const LISTS: Record<Category, string> = {
     church
     factory
     fountain
-    anchor
     volcano
     mountain | snow-capped-mountain
     island | desert-island
     tornado
     cloud
     sun
-    lightning thunder bolt | high-voltage
-    snowflake
     rainbow
     moon | crescent-moon
-    star
     fire flame
     tree | deciduous-tree
     cactus
@@ -377,7 +338,6 @@ const LISTS: Record<Category, string> = {
     ghost
     robot
     coffin
-    hook
     wheel tire tyre`,
 }
 
