@@ -88,7 +88,7 @@ Made with React, TypeScript and Vite, without any game or graphics library.
 | `src/useScreenWave.ts` | Takes the same wave over the screen of the old computer |
 | `src/Background.tsx`, `src/drops.ts` | The liquid drops behind the game on phones and in small windows |
 | `src/Burst.tsx`, `src/effects.ts`, `src/win.ts` | The celebrations after a right answer |
-| `src/ClickPop.tsx` | The bubble that bursts at every click |
+| `src/ClickPop.tsx` | The bubble that bursts at every click of the mouse |
 | `src/Pop.tsx` | The answer that pops up in huge letters |
 | `src/Start.tsx`, `src/Rounds.tsx`, `src/Results.tsx` | The screens |
 

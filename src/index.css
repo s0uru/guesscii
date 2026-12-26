@@ -1,4 +1,5 @@
 :root {
+  -webkit-tap-highlight-color: transparent;
   --ground: #050505;
   --glass: rgb(255 255 255 / 8%);
   --glass-strong: rgb(255 255 255 / 20%);

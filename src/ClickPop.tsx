@@ -6,7 +6,7 @@ const DROPS = 8
 const SWELL = 110
 const BREAK = 380
 
-/** A little bubble that swells and bursts into characters where the player clicks. */
+/** A little bubble that swells and bursts into characters where the player clicks. Only for a mouse, not for touch. */
 export function ClickPop({ ramp }: { ramp: string }) {
   const boxRef = useRef<HTMLDivElement>(null)
 
@@ -24,7 +24,8 @@ export function ClickPop({ ramp }: { ramp: string }) {
       animation.finished.then(remove, remove)
     }
 
-    const click = ({ clientX: x, clientY: y }: PointerEvent) => {
+    const click = ({ clientX: x, clientY: y, pointerType }: PointerEvent) => {
+      if (pointerType !== 'mouse') return
       add(
         '',
         x,
