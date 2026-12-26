@@ -19,6 +19,8 @@ export async function sendResult(day: number, points: number[]): Promise<World> 
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ day, player: playerId(), points }),
+    // Arrives even when the page is closed right away
+    keepalive: true,
   })
   if (!response.ok) throw new Error(`The server answered ${response.status}`)
   return response.json()

@@ -14,6 +14,7 @@ import { Start } from './Start'
 import { useScreenWave } from './useScreenWave'
 import { startWave } from './wave'
 import type { Win } from './win'
+import { hasWorld, sendResult } from './world'
 
 // Big windows show the old computer. Phones have no space for it, so they get the liquid drops.
 const wide = matchMedia('(min-width: 821px) and (min-height: 480px)')
@@ -63,7 +64,11 @@ export default function App() {
   function save(next: Round[]) {
     setRounds(next)
     saveRounds(day, next)
-    if (isDone(next)) setStats(countGame(day, scoreOf(next)))
+    if (!isDone(next)) return
+    setStats(countGame(day, scoreOf(next)))
+    // Right after the last picture, for players who leave without opening the results.
+    // The results send it again, which also helps when this one fails.
+    if (hasWorld) sendResult(day, next.map(({ points }) => points ?? 0)).catch(() => {})
   }
 
   return (
