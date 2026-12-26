@@ -437,8 +437,95 @@ form input:focus-visible {
   outline: 0;
 }
 
-.results-text {
+.today {
+  display: grid;
+  gap: 2px;
+  color: var(--quiet);
+  font-size: 14px;
   text-align: center;
+}
+
+.today strong {
+  color: var(--text);
+  font-size: 18px;
+}
+
+h2 small {
+  color: var(--quiet);
+  font-size: 0.45em;
+}
+
+.own {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  margin: 0;
+  text-align: center;
+}
+
+.own div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.own dt {
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.own dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.everyone {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 20px;
+  align-items: end;
+  /* As high as the chart, so that nothing moves when it is loaded */
+  min-height: 64px;
+  color: var(--quiet);
+}
+
+.everyone strong {
+  color: var(--text);
+}
+
+.spread {
+  display: flex;
+  gap: 4px;
+  height: 64px;
+  border-bottom: 1px solid var(--line);
+}
+
+.spread li {
+  display: flex;
+  flex: 1;
+  align-items: end;
+}
+
+.spread i {
+  flex: 1;
+  min-height: 2px;
+  background: var(--glass-strong);
+}
+
+.spread .mine i {
+  background: var(--coral);
+}
+
+.next {
+  color: var(--quiet);
+  text-align: center;
+}
+
+.next time {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 
 .cards {
@@ -472,13 +559,20 @@ form input:focus-visible {
   text-overflow: ellipsis;
 }
 
-.cards span:last-child {
+.cards .won-points {
   color: var(--coral);
   font-variant-numeric: tabular-nums;
 }
 
-.cards .missed span:last-child {
+.cards .missed .won-points {
   color: var(--quiet);
+}
+
+.cards .odds {
+  color: var(--quiet);
+  font-size: 11px;
+  font-weight: 400;
+  white-space: pre;
 }
 
 footer {
@@ -608,7 +702,22 @@ a {
   }
 
   .cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .cards li {
+    padding: 10px 2px 8px;
+    border-radius: 14px;
+    font-size: 11px;
+  }
+
+  .cards img {
+    width: 38px;
+    height: 38px;
+  }
+
+  .cards .odds {
+    font-size: 10px;
   }
 }
 
@@ -949,40 +1058,22 @@ a {
   text-wrap: wrap;
 }
 
-/* Categories are switches: [x] is on */
-.retro .start .tabs {
-  display: grid;
-  gap: calc(5 * var(--u));
+.retro .today {
   align-self: end;
-  justify-content: stretch;
-  justify-self: stretch;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-}
-
-.retro .start .tabs button {
-  border-color: transparent;
-  background: none;
+  gap: calc(6 * var(--u));
+  padding-top: calc(12 * var(--u));
+  border-top: calc(2 * var(--u)) dashed var(--dim);
+  color: var(--bright);
+  font-size: calc(24 * var(--u));
+  line-height: 1.1;
   text-align: left;
 }
 
-.retro .start .tabs button::before {
-  content: '[ ] ';
-  white-space: pre;
-}
-
-.retro .start .tabs [aria-pressed='true'],
-.retro .start .tabs [aria-pressed='true']:hover:enabled {
-  border-color: var(--ink);
+.retro .today strong {
   color: var(--ink);
-  background: color-mix(in srgb, var(--ink), transparent 84%);
-  box-shadow: none;
-}
-
-.retro .start .tabs [aria-pressed='true']::before {
-  content: '[x] ';
+  font-size: calc(36 * var(--u));
+  font-weight: 400;
+  text-transform: uppercase;
 }
 
 .retro .start > .go {
@@ -1035,11 +1126,75 @@ a {
 
 .retro .results {
   grid-template-columns: 1fr auto;
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: auto 1fr auto auto;
 }
 
-.retro .results > * {
+.retro .cards,
+.retro .everyone {
   grid-column: 1 / -1;
+}
+
+.retro .results h2 {
+  text-align: left;
+}
+
+.retro .own {
+  align-self: center;
+  gap: calc(28 * var(--u));
+}
+
+.retro .own dt,
+.retro .own dd {
+  color: var(--bright);
+  font-size: calc(22 * var(--u));
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.retro .own dd {
+  color: var(--ink);
+  font-size: calc(36 * var(--u));
+  line-height: 1;
+}
+
+.retro .everyone {
+  gap: calc(26 * var(--u));
+  min-height: calc(84 * var(--u));
+  color: var(--bright);
+  font-size: calc(24 * var(--u));
+  line-height: 1.2;
+}
+
+.retro .everyone strong {
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.retro .spread {
+  gap: calc(5 * var(--u));
+  height: calc(84 * var(--u));
+  border-color: var(--dim);
+}
+
+.retro .spread i {
+  background: var(--dim);
+  opacity: 0.45;
+}
+
+.retro .spread .mine i {
+  background: var(--ink);
+  opacity: 1;
+  box-shadow: 0 0 calc(12 * var(--u)) var(--ink);
+}
+
+.retro .next {
+  align-self: center;
+  color: var(--bright);
+  font-size: calc(24 * var(--u));
+}
+
+.retro .next time {
+  color: var(--ink);
 }
 
 .retro h2 {
@@ -1070,23 +1225,21 @@ a {
   height: calc(56 * var(--u));
 }
 
-.retro .cards span:last-child {
+.retro .cards .won-points {
   color: var(--ink);
 }
 
-.retro .cards .missed span:last-child {
+.retro .cards .missed .won-points {
   color: #ff7a6b;
 }
 
-.retro .results > .go {
-  grid-column: 1;
-  grid-row: 4;
-  justify-self: stretch;
+.retro .cards .odds {
+  color: var(--bright);
+  font-size: calc(18 * var(--u));
 }
 
-.retro .results > .help {
-  grid-column: 2;
-  grid-row: 4;
+.retro .results > .go {
+  justify-self: stretch;
 }
 
 /* As high as after a right answer, so that nothing moves in the next round */

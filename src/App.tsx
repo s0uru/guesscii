@@ -1,12 +1,12 @@
-import { useRef, useState, useSyncExternalStore } from 'react'
+import { useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties } from 'react'
 import { Background } from './Background'
 import { Burst } from './Burst'
 import { ClickPop } from './ClickPop'
-import { drawPictures } from './game'
-import type { Category, Picture } from './pictures'
+import { picturesOf, today } from './daily'
 import { loadMode, MODES, saveMode } from './modes'
-import { loadBest, saveBest } from './record'
+import { countGame, isDone, loadRounds, loadStats, saveRounds, scoreOf } from './record'
+import type { Round } from './record'
 import { Results } from './Results'
 import { Room } from './Room'
 import { Rounds } from './Rounds'
@@ -14,11 +14,6 @@ import { Start } from './Start'
 import { useScreenWave } from './useScreenWave'
 import { startWave } from './wave'
 import type { Win } from './win'
-
-type View =
-  | { name: 'start' }
-  | { name: 'game'; pictures: Picture[] }
-  | { name: 'results'; pictures: Picture[]; points: number[]; record: boolean }
 
 // Big windows show the old computer. Phones have no space for it, so they get the liquid drops.
 const wide = matchMedia('(min-width: 821px) and (min-height: 480px)')
@@ -31,9 +26,11 @@ function subscribeWide(update: () => void) {
 
 export default function App() {
   const retro = useSyncExternalStore(subscribeWide, () => wide.matches) && hasWebgl
-  const [view, setView] = useState<View>({ name: 'start' })
-  const [category, setCategory] = useState<Category | null>(null)
-  const [best, setBest] = useState(() => loadBest(null))
+  const [day, setDay] = useState(today)
+  const pictures = useMemo(() => picturesOf(day), [day])
+  const [rounds, setRounds] = useState(() => loadRounds(day))
+  const [stats, setStats] = useState(() => loadStats(day))
+  const [view, setView] = useState<'start' | 'game' | 'results'>(isDone(rounds) ? 'results' : 'start')
 
   const [mode, setMode] = useState(loadMode)
   const [hovered, setHovered] = useState<number | null>(null)
@@ -50,23 +47,23 @@ export default function App() {
     saveMode(next)
   }
 
-  function chooseCategory(next: Category | null) {
-    setCategory(next)
-    setBest(loadBest(next))
+  function openDay() {
+    const next = today()
+    setDay(next)
+    setRounds(loadRounds(next))
+    setStats(loadStats(next))
   }
 
   function start() {
-    setView({ name: 'game', pictures: drawPictures(category) })
+    // The page may have been open since yesterday
+    openDay()
+    setView('game')
   }
 
-  function finish(pictures: Picture[], points: number[]) {
-    const score = points.reduce((sum, value) => sum + value, 0)
-    const record = score > best
-    if (record) {
-      setBest(score)
-      saveBest(category, score)
-    }
-    setView({ name: 'results', pictures, points, record })
+  function save(next: Round[]) {
+    setRounds(next)
+    saveRounds(day, next)
+    if (isDone(next)) setStats(countGame(day, scoreOf(next)))
   }
 
   return (
@@ -96,21 +93,30 @@ export default function App() {
       <div ref={screenRef} className="screen">
         <header>
           <h1>Guesscii</h1>
-          {(best > 0 || retro) && <p>Best {best || '–'}</p>}
+          {(stats.best > 0 || retro) && <p>Best {stats.best || '–'}</p>}
         </header>
-        {view.name === 'start' && (
-          <Start ramp={ramp} category={category} onCategory={chooseCategory} onStart={start} />
-        )}
-        {view.name === 'game' && (
-          <Rounds
+        {view === 'start' && (
+          <Start
             ramp={ramp}
-            pictures={view.pictures}
-            onWin={setWin}
-            onFinish={(points) => finish(view.pictures, points)}
+            day={day}
+            pictures={pictures}
+            streak={stats.streak}
+            begun={rounds.length > 0}
+            onStart={start}
           />
         )}
-        {view.name === 'results' && (
-          <Results {...view} onAgain={start} onLeave={() => setView({ name: 'start' })} />
+        {view === 'game' && (
+          <Rounds
+            ramp={ramp}
+            pictures={pictures}
+            saved={rounds}
+            onSave={save}
+            onWin={setWin}
+            onFinish={() => setView('results')}
+          />
+        )}
+        {view === 'results' && (
+          <Results day={day} pictures={pictures} rounds={rounds} stats={stats} onNewDay={start} />
         )}
       </div>
     </div>

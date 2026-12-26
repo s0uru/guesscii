@@ -3,7 +3,7 @@
 # Guesscii
 
 **Guess + ASCII, said “guess-key”.**<br>
-A guessing game with pictures made of nothing but text characters.
+A daily guessing game with pictures made of nothing but text characters.
 
 ### [▶ Play in your browser](https://s0uru.github.io/guesscii/)
 
@@ -28,10 +28,12 @@ A unicorn!
 
 </details>
 
-- A game has 10 rounds, with 6 guesses in each
+- There are 5 new pictures every day, the same for everyone, with 6 guesses for each
+- Your result can be shared as colored squares, without giving away the answers
+- Playing every day builds a streak
 - A hint shows the first letter and the length of the word, for 200 points
 - Synonyms count, and small typos are forgiven
-- There are over 300 pictures: animals, food and things
+- With over 300 pictures, none comes back for about two months
 
 ## Four looks
 
@@ -77,6 +79,10 @@ Made with React, TypeScript and Vite, without any game or graphics library.
 | --- | --- |
 | `src/pictures.ts` | Words, synonyms and icon names |
 | `src/art.json` | The drawings, made by `scripts/art.ts` |
+| `src/daily.ts` | The pictures of each day |
+| `src/record.ts` | Saves today's game, the streak and the best score |
+| `src/share.ts` | The result in colored squares |
+| `src/world.ts`, `server/` | The results of all players |
 | `src/game.ts` | Guesses, points and answer checking |
 | `src/ascii.ts` | Turns a drawing into characters |
 | `src/AsciiPicture.tsx` | The picture and its zoom-out animation |
@@ -96,7 +102,11 @@ Made with React, TypeScript and Vite, without any game or graphics library.
 
 ### Adding a picture
 
-Add a line to `src/pictures.ts`, then run `npm run art` to copy the drawing into the game.
+Add a line to `src/pictures.ts`, then run `npm run art` to copy the drawing into the game. This also changes which pictures come up on which day.
+
+### Results of all players
+
+The number of players, the average and the chart at the end come from a small [Cloudflare Worker](https://developers.cloudflare.com/workers/) in `server/`. It stores the points and a random ID made by the browser, and nothing else about the player. The game finds it through `VITE_STATS_URL`, and hides that part when the address is not set.
 
 ## Credits
 

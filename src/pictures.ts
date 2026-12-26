@@ -1,7 +1,4 @@
-export type Category = 'Animals' | 'Food' | 'Things'
-
 export type Picture = {
-  category: Category
   /** The answer that is shown. It is also the name of the drawing in art.json. */
   word: string
   /** Other words that count too. */
@@ -11,7 +8,7 @@ export type Picture = {
 
 // One picture per line: the word, synonyms, and the icon name if it differs from the word.
 // Pictures with only one color are too hard to guess. Run "npm run art" after changing the list.
-const LISTS: Record<Category, string> = {
+const LISTS: Record<string, string> = {
   Animals: `
     cat kitten kitty
     dog puppy
@@ -341,15 +338,13 @@ const LISTS: Record<Category, string> = {
     wheel tire tyre`,
 }
 
-export const CATEGORIES = Object.keys(LISTS) as Category[]
-
-export const PICTURES: Picture[] = CATEGORIES.flatMap((category) =>
-  LISTS[category]
+export const PICTURES: Picture[] = Object.values(LISTS).flatMap((list) =>
+  list
     .trim()
     .split('\n')
     .map((line) => {
       const [words, icon] = line.trim().split(' | ')
       const [word, ...synonyms] = words.split(' ')
-      return { category, word, synonyms, icon: icon ?? word }
+      return { word, synonyms, icon: icon ?? word }
     }),
 )

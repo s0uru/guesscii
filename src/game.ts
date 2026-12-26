@@ -1,7 +1,7 @@
+import { ROUNDS } from './daily'
 import { PICTURES } from './pictures'
-import type { Category, Picture } from './pictures'
+import type { Picture } from './pictures'
 
-export const ROUNDS = 10
 export const HINT_COST = 200
 
 /** Characters per line and points for each guess in a round. */
@@ -14,20 +14,12 @@ export const GUESSES = [
   { columns: 70, points: 250 },
 ]
 export const REVEAL_COLUMNS = 120
+export const MAX_SCORE = GUESSES[0].points * ROUNDS
 
 export type Verdict = 'right' | 'close' | 'wrong'
 
 const answersFor = ({ word, synonyms }: Picture) => [word, ...synonyms]
 const KNOWN = new Set(PICTURES.flatMap(answersFor))
-
-export function drawPictures(category: Category | null): Picture[] {
-  const pool = PICTURES.filter((picture) => !category || picture.category === category)
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[pool[i], pool[j]] = [pool[j], pool[i]]
-  }
-  return pool.slice(0, ROUNDS)
-}
 
 export function pointsFor(guess: number, hint: boolean): number {
   return GUESSES[guess].points - (hint ? HINT_COST : 0)

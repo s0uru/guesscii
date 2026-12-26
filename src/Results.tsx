@@ -1,47 +1,157 @@
+import { useEffect, useState } from 'react'
 import { CountUp } from './CountUp'
+import { today, untilTomorrow } from './daily'
 import { drawingUrl } from './drawings'
+import { MAX_SCORE } from './game'
 import type { Picture } from './pictures'
+import { scoreOf } from './record'
+import type { Round, Stats } from './record'
+import { share, shareText } from './share'
+import { hasWorld, sendResult } from './world'
+import type { World } from './world'
+
+const SHARE_TEXT = { idle: 'Share', shared: 'Share', copied: 'Copied!', failed: 'Could not copy' }
 
 type ResultsProps = {
+  day: number
   pictures: Picture[]
-  points: number[]
-  record: boolean
-  onAgain: () => void
-  onLeave: () => void
+  rounds: Round[]
+  stats: Stats
+  onNewDay: () => void
 }
 
-export function Results({ pictures, points, record, onAgain, onLeave }: ResultsProps) {
-  const score = points.reduce((sum, value) => sum + value, 0)
+export function Results({ day, pictures, rounds, stats, onNewDay }: ResultsProps) {
+  const score = scoreOf(rounds)
+  const [world, setWorld] = useState<World | 'failed'>()
+  const [shared, setShared] = useState<keyof typeof SHARE_TEXT>('idle')
+
+  useEffect(() => {
+    if (!hasWorld) return
+    let current = true
+    sendResult(day, rounds.map(({ points }) => points ?? 0)).then(
+      (result) => current && setWorld(result),
+      () => current && setWorld('failed'),
+    )
+    return () => {
+      current = false
+    }
+  }, [day, rounds])
+
+  const guessed = world && world !== 'failed' ? world : null
+
   return (
     <main className="results">
       <h2>
-        <CountUp value={score} from={0} /> points
+        <CountUp value={score} from={0} />
+        <small>/{MAX_SCORE}</small>
       </h2>
-      <p className="results-text">
-        You got {points.filter(Boolean).length} of {pictures.length} pictures.
-        {record && ' That is your new best!'}
-      </p>
+      <dl className="own">
+        {(
+          [
+            ['Streak', stats.streak],
+            ['Played', stats.played],
+            ['Best', stats.best],
+          ] as const
+        ).map(([name, value]) => (
+          <div key={name}>
+            <dt>{name}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
       <ol className="cards">
-        {pictures.map((picture, index) => (
+        {pictures.map(({ word }, index) => {
+          const { points, wrong } = rounds[index]
+          return (
+            <li
+              key={word}
+              className={points ? '' : 'missed'}
+              style={{ animationDelay: `${150 + index * 80}ms` }}
+            >
+              <img src={drawingUrl(word)} alt="" />
+              <span>{word}</span>
+              <span className="won-points" title={points ? `Guess ${wrong.length + 1}` : undefined}>
+                {points ? `+${points}` : 'missed'}
+              </span>
+              {hasWorld && (
+                <span className="odds">
+                  {guessed ? `${Math.round((guessed.guessed[index] / guessed.players) * 100)}% got it` : ' '}
+                </span>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+      {hasWorld && <Everyone world={world} score={score} />}
+      <button
+        type="button"
+        className="go"
+        autoFocus
+        onClick={async () => setShared(await share(shareText(day, rounds)))}
+      >
+        <span aria-live="polite">{SHARE_TEXT[shared]}</span>
+      </button>
+      <Next day={day} onNewDay={onNewDay} />
+    </main>
+  )
+}
+
+/** How all players did today, with the place of this one. */
+function Everyone({ world, score }: { world: World | 'failed' | undefined; score: number }) {
+  if (world === 'failed') return <p className="everyone">Today's average could not be loaded.</p>
+  if (!world) return <p className="everyone">Counting today's players...</p>
+  const { players, average, spread } = world
+  const own = Math.min(spread.length - 1, Math.floor((score / MAX_SCORE) * spread.length))
+  const most = Math.max(...spread)
+  const step = MAX_SCORE / spread.length
+  return (
+    <section className="everyone" aria-label="Everyone today">
+      <p>
+        <strong>{players.toLocaleString('en')}</strong> {players === 1 ? 'player' : 'players'} today
+        <br />
+        Average <strong>{average.toLocaleString('en')}</strong>
+      </p>
+      <ol className="spread">
+        {spread.map((count, index) => (
           <li
-            key={picture.word}
-            className={points[index] ? '' : 'missed'}
-            style={{ animationDelay: `${150 + index * 80}ms` }}
+            key={index}
+            className={index === own ? 'mine' : ''}
+            title={`${index * step}–${(index + 1) * step} points: ${count}`}
+            aria-label={`${index * step} to ${(index + 1) * step} points: ${count}${index === own ? ', you are here' : ''}`}
           >
-            <img src={drawingUrl(picture.word)} alt="" />
-            <span>{picture.word}</span>
-            <span>{points[index] ? `+${points[index]}` : 'missed'}</span>
+            <i style={{ height: `${(count / most) * 100}%` }} />
           </li>
         ))}
       </ol>
-      <button type="button" className="go" autoFocus onClick={onAgain}>
-        Play again
-      </button>
-      <div className="help">
-        <button type="button" onClick={onLeave}>
-          Change category
+    </section>
+  )
+}
+
+/** Counts down to the next pictures, then lets the player start them. */
+function Next({ day, onNewDay }: { day: number; onNewDay: () => void }) {
+  const [left, setLeft] = useState(untilTomorrow)
+
+  useEffect(() => {
+    const timer = setInterval(() => setLeft(untilTomorrow()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+
+  if (today() !== day) {
+    return (
+      <div className="next">
+        <button type="button" onClick={onNewDay}>
+          Play today's pictures
         </button>
       </div>
-    </main>
+    )
+  }
+  const seconds = Math.floor(left / 1000)
+  const time = [seconds / 3600, (seconds / 60) % 60, seconds % 60]
+    .map((part) => String(Math.floor(part)).padStart(2, '0'))
+    .join(':')
+  return (
+    <p className="next">
+      Next pictures in <time>{time}</time>
+    </p>
   )
 }

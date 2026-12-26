@@ -6,26 +6,32 @@ import { GUESSES, HINT_COST, hintFor, judge, normalize, pointsFor, REVEAL_COLUMN
 import type { Picture } from './pictures'
 import { Pop } from './Pop'
 import type { PopInfo } from './Pop'
+import { scoreOf } from './record'
+import type { Round } from './record'
 import { calmMotion, nextEffect, randomSmallEffect, revealDelay } from './win'
 import type { Win } from './win'
 
 // Stops a double Enter from skipping the revealed picture
 const NEXT_DELAY = 500
 const SKIPPED = '–'
+const NEW: Round = { wrong: [], hint: false }
 const SHAKE = [0, -6, 5, -3, 2, 0].map((x) => ({ translate: `${x}px` }))
 
 type RoundsProps = {
   ramp: string
   pictures: Picture[]
+  /** What was already played today. */
+  saved: Round[]
+  /** Called after every guess, so that a reload does not give new guesses. */
+  onSave: (rounds: Round[]) => void
   onWin: (win: Win | null) => void
-  onFinish: (points: number[]) => void
+  onFinish: () => void
 }
 
-export function Rounds({ ramp, pictures, onWin, onFinish }: RoundsProps) {
-  const [round, setRound] = useState(0)
-  const [points, setPoints] = useState<number[]>([])
-  const [wrong, setWrong] = useState<string[]>([])
-  const [hint, setHint] = useState(false)
+export function Rounds({ ramp, pictures, saved, onSave, onWin, onFinish }: RoundsProps) {
+  const [rounds, setRounds] = useState(() => (saved.length && saved.at(-1)!.points === undefined ? saved : [...saved, NEW]))
+  const round = rounds.length - 1
+  const { wrong, hint, points } = rounds[round]
   const [guess, setGuess] = useState('')
   const [message, setMessage] = useState('')
   const [reveal, setReveal] = useState<number>()
@@ -36,15 +42,21 @@ export function Rounds({ ramp, pictures, onWin, onFinish }: RoundsProps) {
   const endedRef = useRef(0)
 
   const picture = pictures[round]
-  const over = points.length > round
+  const over = points !== undefined
   const lastRound = round === pictures.length - 1
   const lastGuess = wrong.length >= GUESSES.length - 1
-  const score = points.reduce((sum, value) => sum + value, 0)
+  const score = scoreOf(rounds)
   const columns = over ? REVEAL_COLUMNS : GUESSES[wrong.length].columns
 
-  function endRound(won: number) {
+  function update(change: Partial<Round>) {
+    const next = [...rounds.slice(0, -1), { ...rounds[round], ...change }]
+    setRounds(next)
+    onSave(next)
+  }
+
+  function endRound(won: number, missed = wrong) {
     endedRef.current = performance.now()
-    setPoints([...points, won])
+    update({ wrong: missed, points: won })
     setGuess(picture.word)
     setMessage(won ? `Yes, ${picture.word}! +${won}` : `It was ${picture.word}.`)
     setReveal(0)
@@ -63,11 +75,12 @@ export function Rounds({ ramp, pictures, onWin, onFinish }: RoundsProps) {
   }
 
   function miss(word: string) {
-    setWrong([...wrong, word])
+    const missed = [...wrong, word]
     setGuess('')
     setMessage('')
     if (!calmMotion()) mainRef.current!.animate(SHAKE, { duration: 380, easing: 'ease-out' })
-    if (lastGuess) endRound(0)
+    if (lastGuess) endRound(0, missed)
+    else update({ wrong: missed })
   }
 
   function next() {
@@ -76,12 +89,10 @@ export function Rounds({ ramp, pictures, onWin, onFinish }: RoundsProps) {
     setPop(null)
     setReveal(undefined)
     if (lastRound) {
-      onFinish(points)
+      onFinish()
       return
     }
-    setRound(round + 1)
-    setWrong([])
-    setHint(false)
+    setRounds([...rounds, NEW])
     setGuess('')
     setMessage('')
   }
@@ -102,11 +113,11 @@ export function Rounds({ ramp, pictures, onWin, onFinish }: RoundsProps) {
   }
 
   const status = message || (hint ? hintFor(picture) : '')
-  const worth = over ? points[round] : pointsFor(wrong.length, hint)
+  const worth = over ? points : pointsFor(wrong.length, hint)
 
   return (
     <>
-      <main ref={mainRef} className={points[round] ? 'won' : ''}>
+      <main ref={mainRef} className={points ? 'won' : ''}>
         <p className="facts">
           <span>
             Round {round + 1} of {pictures.length}
@@ -156,7 +167,7 @@ export function Rounds({ ramp, pictures, onWin, onFinish }: RoundsProps) {
             type="button"
             disabled={over || hint}
             onClick={() => {
-              setHint(true)
+              update({ hint: true })
               setMessage('')
             }}
           >
