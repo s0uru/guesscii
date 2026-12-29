@@ -14,7 +14,7 @@ import { Start } from './Start'
 import { useScreenWave } from './useScreenWave'
 import { startWave } from './wave'
 import type { Win } from './win'
-import { hasWorld, sendResult } from './world'
+import { sendAndForget } from './world'
 
 // Big windows show the old computer. Phones have no space for it, so they get the liquid drops.
 const wide = matchMedia('(min-width: 821px) and (min-height: 480px)')
@@ -61,6 +61,11 @@ export default function App() {
     setView('game')
   }
 
+  function replay() {
+    saveRounds(day, [])
+    start()
+  }
+
   function save(next: Round[]) {
     setRounds(next)
     saveRounds(day, next)
@@ -68,7 +73,7 @@ export default function App() {
     setStats(countGame(day, scoreOf(next)))
     // Right after the last picture, for players who leave without opening the results.
     // The results send it again, which also helps when this one fails.
-    if (hasWorld) sendResult(day, next.map(({ points }) => points ?? 0)).catch(() => {})
+    sendAndForget(day, next.map(({ points }) => points ?? 0))
   }
 
   return (
@@ -121,7 +126,7 @@ export default function App() {
           />
         )}
         {view === 'results' && (
-          <Results day={day} pictures={pictures} rounds={rounds} stats={stats} onNewDay={start} />
+          <Results day={day} pictures={pictures} rounds={rounds} stats={stats} onNewDay={start} onReplay={replay} />
         )}
       </div>
     </div>

@@ -18,11 +18,12 @@ type ResultsProps = {
   rounds: Round[]
   stats: Stats
   onNewDay: () => void
+  onReplay: () => void
 }
 
-export function Results({ day, pictures, rounds, stats, onNewDay }: ResultsProps) {
+export function Results({ day, pictures, rounds, stats, onNewDay, onReplay }: ResultsProps) {
   const score = scoreOf(rounds)
-  const [world, setWorld] = useState<World | 'failed'>()
+  const [world, setWorld] = useState<World | Error>()
   const [shared, setShared] = useState<keyof typeof SHARE_TEXT>('idle')
 
   useEffect(() => {
@@ -30,7 +31,7 @@ export function Results({ day, pictures, rounds, stats, onNewDay }: ResultsProps
     let current = true
     sendResult(day, rounds.map(({ points }) => points ?? 0)).then(
       (result) => current && setWorld(result),
-      () => current && setWorld('failed'),
+      (error: Error) => current && setWorld(error),
     )
     return () => {
       current = false
@@ -84,14 +85,17 @@ export function Results({ day, pictures, rounds, stats, onNewDay }: ResultsProps
       >
         <span aria-live="polite">{SHARE_TEXT[shared]}</span>
       </button>
-      <Next day={day} onNewDay={onNewDay} />
+      <Next day={day} onNewDay={onNewDay} onReplay={onReplay} />
     </main>
   )
 }
 
 /** How all players did today, with the place of this one. */
-function Everyone({ world, score }: { world: World | 'failed' | undefined; score: number }) {
-  if (world === 'failed') return <p className="everyone">Today's average could not be loaded.</p>
+function Everyone({ world, score }: { world: World | Error | undefined; score: number }) {
+  if (world instanceof Error) {
+    // The reason helps to find out what is wrong when a player sends a picture of it
+    return <p className="everyone">Today's average could not be loaded ({world.message}).</p>
+  }
   if (!world) return <p className="everyone">Counting today's players...</p>
   const { players, average, spread } = world
   const own = Math.min(spread.length - 1, Math.floor((score / MAX_SCORE) * spread.length))
@@ -121,7 +125,7 @@ function Everyone({ world, score }: { world: World | 'failed' | undefined; score
 }
 
 /** Counts down to the next pictures, then lets the player start them. */
-function Next({ day, onNewDay }: { day: number; onNewDay: () => void }) {
+function Next({ day, onNewDay, onReplay }: Pick<ResultsProps, 'day' | 'onNewDay' | 'onReplay'>) {
   const [left, setLeft] = useState(untilTomorrow)
 
   useEffect(() => {
@@ -145,6 +149,12 @@ function Next({ day, onNewDay }: { day: number; onNewDay: () => void }) {
   return (
     <p className="next">
       Next pictures in <time>{time}</time>
+      {/* Only on the own computer, for trying changes: players get one game a day */}
+      {import.meta.env.DEV && (
+        <button type="button" onClick={onReplay}>
+          Play again (test)
+        </button>
+      )}
     </p>
   )
 }
