@@ -2,6 +2,7 @@
 // shapes, and Room.tsx turns the painting into characters.
 // Units: the window is 900 high, x = 0 is the middle, and the picture stands on the bottom edge.
 
+import { createCat } from './cat'
 import { outsideAt } from './outside'
 
 /** The glass of the monitor. The .screen rule in index.css has the same numbers. */
@@ -137,6 +138,8 @@ function paintButton(g: Pen, x: number, { color, on, hover }: Button, t: number)
 }
 
 export function createRoom() {
+  const cat = createCat()
+  const basket = document.createElement('canvas')
   const paper = document.createElement('canvas')
   const pen = paper.getContext('2d')!
   // Everything that never moves is painted once
@@ -444,37 +447,12 @@ export function createRoom() {
     }
 
     // The cat sleeps on the warm monitor, and wakes up for a right answer
-    g.save(); onMonitor(g)
-    const breath = Math.sin(t * 1.5), wag = Math.sin(t * 0.8) + 0.5 * Math.sin(t * 2.1) + cheer * 1.6 * Math.sin(t * 9), awake = cheer > 0 || t % 14 > 10.5
-    const fur = '#dd8a3e', dark = '#94481a', cream = '#ffe6c4', nod = awake ? -3 : breath
-    const oval = (x: number, y: number, a: number, b: number, fill: Fill, turn = 0) => { g.fillStyle = fill; g.beginPath(); g.ellipse(x, y, a, b, turn, 0, 7); g.fill() }
-    const line = (color: string, thick: number, ...p: number[]) => { g.strokeStyle = color; g.lineWidth = thick; g.beginPath(); g.moveTo(p[0], p[1]); if (p.length > 4) g.quadraticCurveTo(p[2], p[3], p[4], p[5]); else g.lineTo(p[2], p[3]); g.stroke() }
-    // Its tail with dark rings hangs down the side of the monitor
-    const tail = () => { g.beginPath(); g.moveTo(376, 74); g.bezierCurveTo(410, 66, 412, 104, 404 + wag * 2, 138); g.quadraticCurveTo(398 + wag * 5, 170, 410 + wag * 11, 188); g.stroke() }
-    g.lineCap = 'round'; g.strokeStyle = '#7c3c16'; g.lineWidth = 20; tail(); g.strokeStyle = fur; g.lineWidth = 16; tail()
-    g.lineCap = 'butt'; g.strokeStyle = dark; g.setLineDash([8, 14]); tail(); g.setLineDash([]); g.lineCap = 'round'
-    oval(296, 86, 108, 6, '#0007')
-    g.fillStyle = shade(g, 0, 16, 0, 88, '#ffbe72', fur, '#8a4519'); g.beginPath(); g.moveTo(216, 86); g.bezierCurveTo(212, 56, 234, 36, 262, 29 - breath); g.bezierCurveTo(304, 12 - breath * 2, 362, 16 - breath, 387, 48); g.bezierCurveTo(400, 66, 396, 87, 380, 87); g.closePath(); g.fill()
-    for (const [x, y, long] of [[256, 33, 24], [275, 27, 30], [295, 23, 33], [315, 22, 30], [335, 24, 22], [354, 30, 15]] as const) line(dark, 6, x, y - breath, x + 9, y + long / 2, x + 2, y + long)
-    oval(358, 65, 34, 23, shade(g, 0, 42, 0, 88, '#f0a254', '#b0601f')); line('#7c3c16aa', 4, 327, 74, 326, 46, 350, 42); line(dark, 5, 366, 46, 380, 54, 384, 64); line(dark, 5, 352, 50, 368, 56, 372, 70)
-    oval(338, 82, 22, 6.5, cream); oval(236, 72, 20, 15, '#f3bd84')
-    // The head
-    for (const [a, b, c] of [[178, 180, 202], [234, 232, 210]]) { path(g, [[a, 48 + nod], [b, 9 + nod], [c, 30 + nod]], '#b8662a'); path(g, [[a + (c - a) * 0.22, 40 + nod], [b + (c - b) * 0.14, 18 + nod], [c - (c - a) * 0.2, 32 + nod]], '#f08f8c') }
-    oval(206, 53 + nod, 34, 27, shade(g, 0, 26, 0, 82, '#ffc27a', '#e2924a', '#b8662a'))
-    for (const a of [-9, 0, 9]) line(dark, 4.5, 206 + a, 29 + nod + Math.abs(a) * 0.3, 206 + a * 0.7, 39 + nod)
-    for (const a of [-1, 1]) { line(dark, 4, 206 + a * 32, 52 + nod, 206 + a * 23, 55 + nod); line(dark, 4, 206 + a * 30, 62 + nod, 206 + a * 22, 63 + nod) }
-    oval(198, 66 + nod, 11, 8.5, cream); oval(214, 66 + nod, 11, 8.5, cream); oval(206, 73 + nod, 9, 5, cream)
-    path(g, [[200, 57 + nod], [212, 57 + nod], [206, 63 + nod]], '#e8707c'); line('#8a4a34', 2.2, 206, 63 + nod, 205, 69 + nod, 198, 69 + nod); line('#8a4a34', 2.2, 206, 63 + nod, 207, 69 + nod, 214, 69 + nod)
-    for (const a of [-1, 1]) {
-      const x = 206 + a * 14
-      if (awake) { oval(x, 49 + nod, 8, 6.5, '#2a160c', a * 0.2); oval(x, 49 + nod, 6.5, 5.5, '#b8f04a', a * 0.2); oval(x, 49 + nod, 2, 5, '#0d0a08'); oval(x + 2, 46.5 + nod, 1.6, 1.6, '#ffffff') }
-      else line('#4a2410', 3.2, x - 7, 48 + nod, x, 54 + nod, x + 7, 48 + nod)
-      for (const b of [-3, 2, 7]) line('#fff4e0aa', 1.4, 206 + a * 18, 65 + nod + b * 0.4, 206 + a * 46, 63 + nod + b * 1.6)
-    }
-    for (const x of [186, 222]) { oval(x, 82, 18, 6.5, cream); for (const a of [-6, 1]) line('#b98a62', 1.8, x + a, 79, x + a, 86) }
-    if (!awake) for (let i = 0; i < 2; i++) { const u = (t * 0.22 + i * 0.5) % 1, x = 156 - u * 26, y = 36 - u * 30, z = 7 + u * 8; g.globalAlpha = Math.sin(u * 3.14); g.strokeStyle = '#d8e8ff'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + z, y); g.lineTo(x, y + z); g.lineTo(x + z, y + z); g.stroke(); g.globalAlpha = 1 }
-
-    g.restore()
+    // It is painted apart, so that Room.tsx can find it
+    const c = basket.getContext('2d')!
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H)
+    c.setTransform(S, 0, 0, S, W / 2, H - 900 * S)
+    c.save(); onMonitor(c); c.translate(284, 93); c.scale(0.97, 0.97); cat.paint(c, t, cheer > 0, 100); c.restore()
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(basket, 0, 0); g.restore()
 
     // The neon sign with the name of the game. It is painted with the other lamps below, so the wave colors it too.
     const on = Math.sin(t * 0.9) > -0.985 && !(t % 13 > 12.6 && Math.sin(t * 60) > 0) ? 1 : 0.25
@@ -560,6 +538,8 @@ export function createRoom() {
     // Dust in the light
     for (let i = 0; i < 26; i++) { const x = -640 + ((i * 97) % 220) + 14 * Math.sin(t * 0.2 + i), y = 620 + ((i * 61 + t * (3 + (i % 3))) % 210); g.fillStyle = `rgba(255,220,150,${0.22 + 0.2 * Math.sin(t * 0.7 + i)})`; g.fillRect(x, y, 3, 3) }
     g.restore()
+    // Room.tsx uses small blocks where the painting is not opaque: for the cat
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 0.4; g.drawImage(basket, 0, 0); g.restore()
   }
 
   /** The size of the painting in pixels, and how many of them one unit takes. */
@@ -575,7 +555,7 @@ export function createRoom() {
       const long = Math.min(560, half - 466)
       sign = { x: 446, y: 84, w: long, h: 112 + (long - ONE_LINE) * 0.2 }
     } else sign = half >= 714 ? { x: 446, y: 80, w: Math.min(296, half - 454), h: 182 } : null
-    for (const canvas of [paper, still, lamps, tubes]) {
+    for (const canvas of [paper, still, lamps, tubes, basket]) {
       canvas.width = width
       canvas.height = height
     }

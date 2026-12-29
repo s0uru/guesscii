@@ -27,7 +27,7 @@ const FRAGMENT = `#version 300 es
 precision highp float;
 out vec4 result;
 uniform sampler2D scene, glyphs;
-uniform vec2 size, cell;
+uniform vec2 size, bigCell;
 uniform float scale;
 uniform int mode, ringCount, ringModes[${MAX_RINGS}];
 uniform vec4 rings[${MAX_RINGS}];
@@ -39,6 +39,10 @@ float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.545
 
 void main() {
   vec2 p = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / scale, all = size / scale;
+  // The cat looks like in Hundredish and Heavyish: it is made of small blocks. The painting is not opaque there.
+  vec2 block = all.x < 700. ? vec2(2, 3) : vec2(3, 5);
+  bool cat = texture(scene, (floor(p / block) + .5) * block / all).a < .85;
+  vec2 cell = cat ? block : bigCell;
   vec2 at = floor(p / cell), inside = fract(p / cell), middle = (at + .5) * cell;
   vec3 color = vec3(0);
   for (int i = 0; i < 6; i++) color += texture(scene, (at + vec2(i % 2, i / 2) * vec2(.5, .333) + vec2(.25, .1667)) * cell / all).rgb;
@@ -84,6 +88,10 @@ void main() {
   if (scramble && b > .04) pick = floor(hash(at + floor(time * 30.)) * ${SHADES}.);
   float ink = texture(glyphs, vec2((pick + inside.x) / ${SHADES}., (float(chars) + inside.y) / ${MODES.length}.)).r;
   result = vec4(color / max(b, .001) * pow(b, .7) * ink * .95 + color * .3 + soft * soft * .25, 1.);
+  if (cat) {
+    vec2 edge = step(1. - 1. / (cell * scale), inside);
+    result = vec4(color * (1.04 - .2 * max(edge.x, edge.y)) + soft * soft * .16, 1.);
+  }
 }`
 
 const colorOf = (ramp: string) => MODES.find((mode) => mode.ramp === ramp)!.color
@@ -198,7 +206,7 @@ export function Room({ mode, hovered, win }: { mode: number; hovered: number | n
     })
     gl.uniform1i(at('scene'), 0)
     gl.uniform1i(at('glyphs'), 1)
-    gl.uniform2f(at('cell'), CELL[0], CELL[1])
+    gl.uniform2f(at('bigCell'), CELL[0], CELL[1])
 
     const room = createRoom()
     const calm = calmMotion()
