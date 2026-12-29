@@ -28,12 +28,12 @@ A unicorn!
 
 </details>
 
-- There are 7 new pictures every day, the same for everyone, with 6 guesses for each
+- There are 10 new pictures every day, the same for everyone, with 6 guesses for each
 - Your result can be shared as colored squares, without giving away the answers
 - Playing every day builds a streak
 - A hint shows the first letter and the length of the word, for 20 points
 - Synonyms count, and small typos are forgiven
-- With over 300 pictures, none comes back for over six weeks
+- With over 300 pictures, none comes back for about a month
 
 ## Four looks
 
